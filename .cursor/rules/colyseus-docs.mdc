@@ -1,0 +1,6 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+for colyseus-docs read and index: DOCS/colyseus-docs/

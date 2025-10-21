@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2016",            // Or newer like ES2020
+    "module": "CommonJS",          // Standard for Node.js
+    "outDir": "./dist",            // Where compiled JS goes
+    "rootDir": "./src",           // Source directory
+    "strict": true,
+    "esModuleInterop": true,      // Allows default imports from CommonJS modules
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "skipLibCheck": true,         // Optional: Speeds up compilation
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node"   // Ensure Node.js module resolution
+  },
+  "include": ["src/**/*"],      // Which files to include
+  "exclude": ["node_modules", "dist"] // Which to exclude
+} 

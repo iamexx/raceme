@@ -1,0 +1,635 @@
+@import url('https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Roboto:wght@400;700&display=swap');
+
+/* Color Palette from Logo */
+:root {
+  /* New Color Palette from Logo */
+  --color-bg: #fdfaf1;          /* Cream background */
+  --color-text: #4a4a4a;         /* Dark grey text */
+  --color-primary: #3a8c5b;     /* Green (car body) */
+  --color-secondary: #e04b4b;   /* Red (text, road) */
+  --color-accent: #fcc554;      /* Yellow (sun rays) */
+  --color-border: #e9e2d0;      /* Lighter grey/beige for borders */
+  --color-error: var(--color-secondary); /* Use red for errors */
+  --color-success: var(--color-primary); /* Use green for success */
+  --color-white: #ffffff;
+  --color-dark-grey: #333333; /* Keep for specific cases if needed */
+
+  /* Existing Variables (Update if necessary, or remove if replaced) */
+  --color-green: var(--color-primary); 
+  --color-red: var(--color-secondary);
+  --color-blue: #4a90e2; /* (Keep or replace?) - Replace with accent? */
+  --color-grey: #a0a0a0;
+  --color-light-grey: #f0f0f0;
+  --color-dark: #333;
+  --color-bg-light: var(--color-bg);
+  --color-bg-dark: #2c3e50; /* Keep for potential dark mode? */
+
+  /* Font */
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: var(--color-text); /* Use new text color */
+  background-color: var(--color-bg); /* Use new background color */
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Reset / Base */
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: var(--color-bg); /* Ensure body bg matches root */
+  color: var(--color-text); /* Ensure body text matches root */
+}
+
+#root {
+  /* Remove width constraints and centering */
+  /* max-width: 1280px; */ 
+  /* margin: 1rem auto; */
+  /* padding: 1rem; */
+  /* Let it fill the viewport */
+  width: 100vw;
+  min-height: 100vh;
+  display: flex; /* Use flex to manage children */
+}
+
+/* Main App Container */
+.App {
+  /* Remove box styling and padding */
+  /* background: var(--color-cream); */ /* Use body background */
+  /* border-radius: 12px; */
+  /* padding: 30px; */
+  /* box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); */
+  /* border: 1px solid var(--color-darker-bg); */
+  
+  /* Make it fill the root and control its children */
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden; /* Prevent scrolling */
+  display: flex; /* Needed for layout */
+}
+
+/* Logo Styling */
+.app-logo {
+  display: block;
+  margin: 15px auto 5px auto; /* Adjust top margin as needed */
+  max-width: 150px; 
+  height: auto;
+  flex-shrink: 0; /* Prevent logo from shrinking */
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--color-primary); /* Green headings */
+  margin-bottom: 0.75em;
+  font-weight: 600;
+}
+
+p {
+  color: var(--color-text); /* Use standard text color */
+  margin-bottom: 1em;
+  line-height: 1.6;
+}
+
+strong {
+    font-weight: 600;
+    color: var(--color-primary); /* Highlight strong text with green */
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 20px 0;
+}
+
+/* 2-Column Layout */
+.layout-container {
+  display: flex;
+  flex-direction: row;
+  gap: 20px; /* Space between columns */
+  height: 65vh; /* Adjusted height */
+  margin-top: 20px;
+}
+
+/* Map and Canvas Column Styles */
+.map-container,
+.canvas-container {
+  flex: 1;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #252525; /* Slightly lighter dark bg for containers */
+  border: 1px solid #383838;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4);
+}
+
+.canvas-container {
+  border-color: #00bfff; /* Accent border for canvas */
+}
+
+/* Controls Area */
+.controls-area {
+  background-color: rgba(40, 40, 40, 0.8);
+  padding: 15px 20px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  border: 1px solid #333;
+  backdrop-filter: blur(5px); /* Frosted glass effect if supported */
+  text-align: center;
+}
+
+.controls-area button {
+  background: linear-gradient(to bottom, #00bfff, #009acd); /* Blue gradient */
+  color: #ffffff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 4px; /* Sharper corners */
+  font-weight: bold;
+  font-size: 0.95em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  margin: 0 8px;
+  letter-spacing: 0.5px;
+}
+
+.controls-area button:hover {
+  background: linear-gradient(to bottom, #00aae6, #008abd);
+  box-shadow: 0 0 10px rgba(0, 191, 255, 0.5), 0 3px 7px rgba(0, 0, 0, 0.4);
+  transform: translateY(-1px);
+}
+
+.controls-area button:active {
+  transform: translateY(0px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.controls-area button:disabled {
+  background: #555;
+  color: #999;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.controls-area span,
+.controls-area p {
+  display: inline-block;
+  margin-left: 15px;
+  vertical-align: middle;
+  font-weight: normal;
+  color: #ccc;
+  font-size: 0.9em;
+}
+
+/* Status Messages */
+.status-message {
+  color: #00bfff; /* Accent blue */
+}
+
+.error-message {
+  color: var(--color-red); /* Use Red for errors */
+  font-weight: bold;
+}
+
+/* Geosearch specific overrides */
+.leaflet-control-geosearch form {
+  border-color: #00bfff;
+  background-color: #2f2f2f;
+}
+.leaflet-control-geosearch input {
+  color: #e0e0e0;
+  background-color: #2f2f2f;
+}
+.leaflet-control-geosearch a.reset {
+  color: #00bfff !important;
+}
+.leaflet-control-geosearch .results {
+  background-color: #2f2f2f;
+  border-color: #444;
+}
+.leaflet-control-geosearch .results > * {
+  color: #ccc;
+  border-color: #444;
+}
+.leaflet-control-geosearch .results > *:hover {
+  background-color: #3a3a3a;
+  color: #fff;
+}
+
+/* ================================= */
+/* Remove Default Vite Styles        */
+/* ================================= */
+.logo, .card, .read-the-docs { display: none; }
+
+/* Geosearch z-index fix from previous step */
+.leaflet-control-geosearch form { z-index: 1001 !important; position: relative; }
+.leaflet-control-geosearch .results { z-index: 1002 !important; position: absolute; width: 100%; top: 100%; left: 0; border-top: none; border-radius: 0 0 6px 6px; box-shadow: 0 4px 8px rgba(0,0,0,0.3); max-height: 200px; overflow-y: auto; }
+.leaflet-control-geosearch .results > * { padding: 8px 12px; cursor: pointer; }
+.leaflet-control-geosearch .results > *:last-child { border-bottom: none; }
+.leaflet-container { /* overflow: visible !important; */ }
+
+/* Remove Old Step Container Styles */
+/* .step-container { ... } */
+/* .step-container h2 { ... } */
+/* ... any other styles specific to .step-container or steps ... */
+
+/* --- New Layout Styles --- */
+
+.app-layout {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-bg); /* Base background */
+}
+
+.left-column {
+  flex: 1 1 25%;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 25px;
+  background-color: var(--color-bg); /* Match main background */
+  border-right: 1px solid var(--color-border); /* Use new border color */
+  overflow-y: auto; /* Allow scrolling if content overflows */
+  height: 100vh; /* Ensure it takes full height */
+  box-sizing: border-box; /* Include padding in height */
+}
+
+.left-column h2 {
+  font-family: 'Racing Sans One', cursive;
+  color: var(--color-primary);
+  margin-top: 0;
+  margin-bottom: 5px; /* Reduced margin */
+  font-size: 1.8em; /* Slightly smaller */
+  text-align: center;
+}
+
+.left-column p {
+  line-height: 1.5;
+  margin-bottom: 5px;
+}
+
+.left-column hr {
+   border-color: #d4ccb8;
+   margin: 10px 0;
+   border-style: solid;
+   border-width: 1px 0 0 0;
+}
+
+.right-column {
+  flex: 1 1 75%;
+  display: flex;
+  flex-direction: column; 
+  position: relative; /* For absolute positioning inside */
+  background-color: #1a1a1a; /* Default dark bg for map/canvas - Keep this? Or make it conditional? Let's keep for now */
+  height: 100vh; /* Ensure it takes full height */
+  box-sizing: border-box;
+}
+
+.blurred-map-container {
+  filter: blur(8px);
+  pointer-events: none;
+  opacity: 0.6;
+  border-radius: 8px;
+  overflow: hidden; 
+  /* height: 60vh; */ /* Let flexbox handle height */
+  flex-grow: 1; /* Fill available space */
+  background-color: var(--color-border); /* Use border color for blurred map bg */
+}
+.blurred-map-container .leaflet-container {
+    height: 100%;
+}
+
+.map-column {
+  /* height: 70vh; */ /* Let flexbox handle height */
+  display: flex; 
+  flex-direction: column;
+  flex-grow: 1; /* Fill available space */
+  background-color: var(--color-dark-grey); /* Darker bg for map/preview */
+}
+
+.map-column .map-container-large {
+    flex-grow: 1; /* Make map container take available space */
+    margin-top: 0; /* Remove default margin */
+    margin-bottom: 0;
+    border-radius: 8px 8px 0 0; /* Round top corners */
+    border-bottom: none; /* Remove bottom border, controls will have top border */
+}
+
+.map-column .map-container-large .leaflet-container {
+    height: 100% !important; /* Force leaflet map to fill container */
+    border-radius: inherit; /* Inherit rounding */
+}
+
+.map-controls {
+    margin-top: 0; /* Remove default margin */
+    border-radius: 0 0 8px 8px; /* Round bottom corners */
+    /* Maybe add a top border */
+    border-top: 1px solid #ccc;
+}
+
+/* Button active state (can be moved to a dedicated class) */
+/* .button-active { ... } */ 
+
+/* --- Preview Phase Styles (Adjusted) --- */
+
+/* Remove old fixed positioning styles */
+/* .preview-container { ... } */ 
+/* .preview-controls { ... } */
+
+/* Style the right column specifically for the preview canvas */
+.preview-canvas-column {
+    /* Inherits flex: 1 1 66% from .right-column */
+    /* Ensure canvas can fill */
+    min-height: 0; /* Needed for flex children in some cases */
+    border-radius: 8px; /* Add rounding */
+    overflow: hidden; /* Clip canvas */
+    border: 1px solid #ccc; /* Add a border like map */
+    background-color: var(--color-dark-grey); /* Darker bg for map/preview */
+}
+
+.preview-canvas {
+  width: 100%;
+  height: 100%; /* Make canvas fill its container */
+  display: block;
+}
+
+/* Optional: Minimap Overlay for Preview */
+/* ... */
+
+/* Specific Heights / Old Styles Cleanup */
+.map-container-preview .leaflet-container { height: 250px; } 
+/* Comment out styles no longer strictly needed by new layout */
+/* .map-container-large .leaflet-container { height: 45vh; } */
+/* .canvas-container canvas { display: block; } */
+/* .canvas-container { ... } */
+
+/* Controls Area & Buttons */
+/* Base styles are okay, but remove specific overrides if needed */
+/* .controls-area { ... } */ 
+/* .button-next, .button-secondary, .button-retry { ... } */
+
+/* Error Messages */
+/* .global-error { ... } */ 
+
+/* Step Specific Styles */
+/* .custom-search-area { ... } - Now handled by component inline styles or this */
+/* .step3-layout-container { ... } - Replaced by .app-layout */
+/* .stats-column { ... } - Replaced by .left-column (partially) */
+/* .canvas-column { ... } - Replaced by .right-column (partially) */
+
+/* Leaflet Map Specific Styles */
+/* ... (Keep these) ... */
+
+/* Leaflet Map Dark Lines (for Toner) */
+.leaflet-tile-pane {
+  /* Optional: slightly reduce contrast */
+  /* filter: brightness(95%) contrast(95%); */ 
+}
+.leaflet-marker-icon, .leaflet-marker-shadow {
+  filter: invert(1) hue-rotate(180deg); /* Invert marker colors for dark map */
+}
+.leaflet-container path.leaflet-interactive {
+  /* Make roads slightly more visible on toner background */
+  /* stroke: #555 !important; */ /* Example: darker grey */
+  /* Or make our polylines brighter */
+}
+/* Adjust polyline colors for Toner */
+/* osmWays */
+.leaflet-container path[stroke="#00bfff"] { 
+  stroke: var(--color-primary) !important; /* Green roads */
+  stroke-opacity: 0.8 !important;
+}
+/* selectedTrack */
+.leaflet-container path[stroke="#ff4d4d"] { 
+  stroke: var(--color-secondary) !important; /* Red selected track */
+  stroke-opacity: 1 !important;
+}
+
+/* Override for full width step 3 (if we re-introduce it) */
+/* .step3-full-width { ... } */ 
+
+/* --- Preview Phase Specifics --- */
+.preview-layout .left-column {
+  /* Reduce vertical spacing */
+}
+
+.preview-layout .left-column .app-logo {
+  max-height: 80px; /* Smaller logo */
+  margin-bottom: 10px; /* Less space below logo */
+}
+
+.preview-layout .left-column h2 {
+  margin-top: 5px;
+  margin-bottom: 15px; /* Less space below main header */
+}
+
+.preview-layout .left-column h4 {
+  margin-top: 10px; /* Less space above section headers */
+  margin-bottom: 5px; /* Less space below section headers */
+}
+
+.preview-layout .left-column p {
+  margin-top: 3px;
+  margin-bottom: 3px; /* Tighter paragraph spacing */
+}
+
+.preview-layout .left-column hr {
+  margin-top: 10px;
+  margin-bottom: 10px; /* Tighter hr spacing */
+}
+
+/* Reduce space around the minimap container */
+.preview-layout .left-column .minimap-container { /* Assuming Minimap is wrapped or has a class */
+  margin-top: 5px; 
+  margin-bottom: 5px;
+  /* Add centering if needed */
+  /* display: flex; */
+  /* justify-content: center; */
+}
+
+/* Adjust styles for the Minimap itself if needed, requires knowledge of Minimap component structure */
+.preview-layout .left-column .minimap-canvas { /* Example if minimap uses a canvas with this class */
+   /* potentially add styles */
+}
+
+/* --- Buttons --- */
+button,
+.button {
+  display: inline-flex; /* Use flex for alignment */
+  align-items: center; /* Center icon and text */
+  justify-content: center; /* Center content */
+  border-radius: 6px;
+  border: 1px solid transparent;
+  padding: 0.7em 1.4em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.25s, background-color 0.25s, color 0.25s;
+  text-align: center;
+  white-space: nowrap; /* Prevent text wrapping */
+}
+
+/* Primary Button (Next/Finalize) */
+.button-next {
+  background-color: var(--color-primary); /* Green */
+  color: var(--color-white);
+  border-color: var(--color-primary);
+}
+.button-next:hover {
+  background-color: #2e7048; /* Darker green */
+  border-color: #2e7048;
+}
+.button-next:disabled {
+  background-color: var(--color-grey);
+  border-color: var(--color-grey);
+  color: var(--color-bg);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Secondary Button (Default/Start Over/Track Type) */
+.button-secondary {
+  background-color: var(--color-bg); /* Cream background */
+  color: var(--color-secondary); /* Red text */
+  border: 1px solid var(--color-secondary); /* Red border */
+}
+.button-secondary:hover {
+  background-color: var(--color-secondary); /* Red background */
+  color: var(--color-white); /* White text */
+  border-color: var(--color-secondary);
+}
+.button-secondary.button-active {
+   background-color: var(--color-primary); /* Use Primary Green for active secondary buttons */
+   color: var(--color-white);
+   border-color: var(--color-primary);
+}
+.button-secondary:disabled {
+   background-color: var(--color-border); /* Lighter disabled bg */
+   border-color: var(--color-border);
+   color: var(--color-grey);
+   cursor: not-allowed;
+   opacity: 0.7;
+}
+
+/* Retry Button */
+.button-retry {
+  background-color: var(--color-accent); /* Yellow */
+  color: var(--color-text); /* Dark text */
+  border: 1px solid var(--color-accent);
+}
+.button-retry:hover {
+  background-color: #eab640; /* Darker Yellow */
+  border-color: #eab640;
+}
+
+/* --- Inputs & Search --- */
+input[type="text"],
+.custom-geosearch input[type="text"] {
+  padding: 10px 12px;
+  font-size: 1em;
+  border: 1px solid var(--color-border); /* Beige border */
+  border-radius: 4px;
+  background-color: var(--color-white); /* White background */
+  color: var(--color-text); /* Dark text */
+  width: 100%; 
+  box-sizing: border-box;
+  margin-bottom: 10px;
+  transition: border-color 0.2s ease-in-out;
+}
+input[type="text"]:focus,
+.custom-geosearch input[type="text"]:focus {
+  border-color: var(--color-primary); /* Green border on focus */
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(58, 140, 91, 0.2); /* Subtle green glow */
+}
+
+/* GeoSearch specific */
+.custom-geosearch {
+  position: relative;
+  margin-bottom: 15px;
+}
+
+.search-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  position: absolute;
+  background: var(--color-white); /* White background */
+  border: 1px solid var(--color-border); /* Beige border */
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  width: 100%;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+  }
+
+.search-results li {
+  padding: 10px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+.search-results li:last-child {
+  border-bottom: none;
+}
+.search-results li:hover {
+  background-color: var(--color-bg); /* Cream hover */
+}
+.search-results li.is-searching {
+  padding: 15px 12px;
+  font-style: italic;
+  color: var(--color-grey);
+  text-align: center;
+}
+
+/* --- Error / Success Messages --- */
+.error-message {
+  color: var(--color-error); /* Red text */
+  background-color: rgba(224, 75, 75, 0.1); /* Light red background */
+  border: 1px solid var(--color-error);
+  padding: 10px 15px;
+  border-radius: 4px;
+  margin-top: 15px;
+  font-size: 0.9em;
+}
+.global-error {
+   margin: 15px;
+}
+
+/* Use a similar style for success, maybe using green */
+.success-message { /* Assuming you might add this later */
+  color: var(--color-success); /* Green text */
+  background-color: rgba(58, 140, 91, 0.1); /* Light green background */
+  border: 1px solid var(--color-success);
+  padding: 10px 15px;
+  border-radius: 4px;
+  margin-top: 15px;
+  font-size: 0.9em;
+}
+
+
+/* --- Logo --- */
+.app-logo {
+  max-width: 180px; /* Adjust as needed */
+  height: auto;
+  margin: 0 auto 20px auto; /* Center logo horizontally */
+  display: block;
+}
+
+/* --- Minimap --- */
+/* Ensure canvas border matches */
+canvas[style*="border: 1px solid #d4ccb8"] {
+    border-color: var(--color-border) !important; 
+}

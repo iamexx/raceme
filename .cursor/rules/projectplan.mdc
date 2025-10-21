@@ -1,0 +1,159 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+# 🏎️ Real-World Racing Game - mario kart style – Full Project Plan
+
+## 🎯 Goal
+Build a web-based online racing game where players race on real-world tracks generated from map data.
+Built using Three.js, OpenStreetMap, and Colyseus for multiplayer. Make the cam/look and feel like mario kart style.
+
+---
+
+# 📜 Milestones Overview
+1. Project Setup
+2. Map and Track System
+3. Car Physics and Controls
+4. Multiplayer System
+5. UI/UX and Lobby System
+6. Game Modes and Lap Handling
+7. Visual Polish
+8. Deployment and Optimization
+
+---
+# Prerequisits 
+## Player view
+
+Place the player object on the track. Movement should be forward along the track with slight left/right strafing allowed, but the player is constrained and cannot fall off the track for now.
+
+The camera should be positioned behind and slightly above the player, following smoothly. It should always look ahead in the direction of movement. This is a third-person chase cam, close enough that it feels almost first-person, but with the vehicle visible.
+
+The important part: the track should feel like it's always in front of the player, the player moves along the center of the track, and the camera moves with the player, always pointing forward.
+
+---
+
+# ✅ 1. Project Setup
+- [ ] Initialize Vite + Three.js + React project
+- [ ] Set up basic folder structure (`client/`, `server/`)
+- [ ] Install necessary libraries (Three.js, Cannon-es, Colyseus, React)
+- [ ] Set up basic Node.js + Express backend
+
+---
+
+# 🗺️ 2. Map and Track System
+## 2.1 Map Integration
+- [ ] Integrate Leaflet or MapLibre for background map
+- [ ] Add basic OpenStreetMap fetching via Overpass API
+
+## 2.2 Track Generation
+- [ ] Implement "Generate Track" button
+- [ ] Auto-generate track based on player location
+- [ ] Implement "Custom Track" with 4-point user input
+- [ ] Pathfinding between points (A* or Dijkstra)
+- [ ] Track smoothing and geometry building for Three.js
+- [ ] Render track in 3D world
+
+---
+
+# 🚗 3. Car Physics and Controls
+- [ ] Set up Cannon-es physics world
+- [ ] Create basic Car object (body + 4 wheels)
+- [ ] Implement player movement (acceleration, steering)
+- [ ] Add friction, drag, and gravity
+- [ ] Attach basic camera to follow player
+- [ ] Basic collision detection with walls/track
+
+---
+
+
+# 🌐 4. Multiplayer System
+- [ ] Install and set up Colyseus server
+- [ ] Define race room structure (track ID, player positions)
+- [ ] Sync player positions and rotations
+- [ ] Handle join/leave of players
+- [ ] Implement simple ready-check before race start
+- [ ] Race start countdown and sync across players
+
+---
+
+# 🎨 5. UI/UX and Lobby System
+- [ ] Create Home screen (Start Race, Create Race)
+- [ ] Track selection or creation interface
+- [ ] Lobby system (show players, ready status)
+- [ ] In-game HUD: Speedometer, Lap Counter, Position
+- [ ] End-of-race screen with rankings
+
+---
+
+# 🏁 6. Game Modes and Lap Handling
+- [ ] Implement checkpoint system (players must pass sequential checkpoints)
+- [ ] Lap tracking and completion detection
+- [ ] Victory condition when final lap finished
+- [ ] Add simple point-to-point race option
+
+---
+
+# ✨ 7. Visual Polish
+- [ ] Add textures and materials for track and environment
+- [ ] Basic low-poly environment (trees, buildings)
+- [ ] Particle effects (dust, tire trails)
+- [ ] Simple lighting setup (sunlight + ambient)
+- [ ] Sound effects (engine, collisions, checkpoints)
+
+---
+
+# 🚀 8. Deployment and Optimization
+- [ ] Bundle frontend with Vite for production
+- [ ] Deploy server on VPS or cloud (e.g., DigitalOcean)
+- [ ] WebSocket optimization for multiplayer latency
+- [ ] Basic mobile responsiveness
+- [ ] Add loading screen for asset fetching
+
+---
+
+# 📂 Folder Structure Suggestion
+```
+client/
+  ├── components/
+  ├── pages/
+  ├── threejs/
+  ├── ui/
+  └── utils/
+server/
+  ├── colyseus/
+  ├── routes/
+  └── utils/
+```
+
+---
+
+# 🛠️ Utilities
+- `geoHelpers.js` (snapping points, routing)
+- `physicsHelpers.js` (car setup, physics updates)
+- `networking.js` (Colyseus room management)
+- `trackBuilder.js` (build track from coordinates)
+
+---
+
+# 🧪 Testing Checklist
+- [ ] Single player testing (track generation + racing)
+- [ ] 2-player local network test
+- [ ] Cross-location online test (different WiFis)
+- [ ] Stress test with >5 players
+
+---
+
+# 🧹 Later Stretch Goals
+- [ ] Power-ups and boosts
+- [ ] Custom car skins
+- [ ] Leaderboards
+- [ ] Replay system
+- [ ] Seasonal map events (Halloween, Winter)
+
+---
+
+# 📈 Project Flowchart
+```
+Home → Track Selection → Lobby → Race → Results → Home
+```
