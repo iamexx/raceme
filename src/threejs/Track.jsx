@@ -1,7 +1,6 @@
-import React, { useMemo, useRef, useContext } from 'react';
+import React, { useMemo, useRef, useContext, useEffect } from 'react';
 import * as THREE from 'three';
-import { useTrimesh } from '@react-three/cannon';
-import { TrackContext } from '../App';
+import { TrackContext } from '../AppNew';
 
 const TRACK_WIDTH = 20;
 const TRACK_THICKNESS = 0.2; // Visual thickness only for extrusion
@@ -34,10 +33,15 @@ const finishLineTexture = createCheckeredTexture();
 
 function Track() {
     // Consume context
-    const { processedTrackPoints, trackType } = useContext(TrackContext);
+    const context = useContext(TrackContext);
+    console.log('[Track Component] Full context:', context);
+    
+    const { processedTrackPoints, trackType } = context || {};
 
     // Log the received context value
     console.log(`[Track Component] Render triggered. Context processedTrackPoints length: ${processedTrackPoints?.length}`);
+    console.log(`[Track Component] Context trackType: ${trackType}`);
+    console.log(`[Track Component] Context processedTrackPoints:`, processedTrackPoints);
 
     const trackData = useMemo(() => {
         console.log(`[Track useMemo] Running. Context processedTrackPoints length: ${processedTrackPoints?.length}`);
@@ -52,29 +56,88 @@ function Track() {
             const numCurvePoints = processedTrackPoints.length * 10; 
             console.log(`[Track useMemo] Curve created. numCurvePoints: ${numCurvePoints}`);
 
-            // 2. Generate geometry using TubeGeometry instead of ExtrudeGeometry
-            console.log("[Track useMemo] Attempting TubeGeometry...");
-            // Use TRACK_WIDTH / 2 as radius. 8 segments around tube. Closed = false.
-            const geometry = new THREE.TubeGeometry(curve, numCurvePoints, TRACK_WIDTH / 2, 8, false);
-            console.log("[Track useMemo] TubeGeometry created:", geometry);
-            // Note: No rotation or centering needed for TubeGeometry usually
-            // geometry.rotateX(-Math.PI / 2); 
-            // geometry.center(); 
+            // 2. Create a flat road surface like in the examples
+            console.log("[Track useMemo] Creating flat road surface...");
             
-            // 3. Extract vertices and indices for physics
-            const vertices = geometry.attributes.position?.array; // Safe access
-            const indices = geometry.index?.array; // Safe access
-            console.log(`[Track useMemo] Extracted Vertices Length: ${vertices?.length}, Indices Length: ${indices?.length}`);
-            console.log(`[Track useMemo] geometry.index object:`, geometry.index);
-
-            // Final Check
-            if (!vertices || vertices.length === 0 || !indices || indices.length === 0) {
-                console.error("[Track useMemo] Exiting: Invalid vertices or indices after extraction!");
-                return null;
+            // Generate points along the curve
+            const curvePoints = [];
+            for (let i = 0; i <= numCurvePoints; i++) {
+                const t = i / numCurvePoints;
+                curvePoints.push(curve.getPoint(t));
             }
+            
+            // Create road geometry
+            const roadGeometry = new THREE.BufferGeometry();
+            const vertices = [];
+            const uvs = [];
+            const indices = [];
+            
+            // Create road segments
+            for (let i = 0; i < curvePoints.length - 1; i++) {
+                const current = curvePoints[i];
+                const next = curvePoints[i + 1];
+                
+                // Calculate direction vector
+                const direction = new THREE.Vector3().subVectors(next, current).normalize();
+                const right = new THREE.Vector3().crossVectors(direction, new THREE.Vector3(0, 1, 0)).normalize();
+                
+                // Create road segment vertices
+                const halfWidth = TRACK_WIDTH / 2;
+                const leftEdge = new THREE.Vector3().copy(current).add(new THREE.Vector3().copy(right).multiplyScalar(-halfWidth));
+                const rightEdge = new THREE.Vector3().copy(current).add(new THREE.Vector3().copy(right).multiplyScalar(halfWidth));
+                const nextLeftEdge = new THREE.Vector3().copy(next).add(new THREE.Vector3().copy(right).multiplyScalar(-halfWidth));
+                const nextRightEdge = new THREE.Vector3().copy(next).add(new THREE.Vector3().copy(right).multiplyScalar(halfWidth));
+                
+                // Add vertices
+                const baseIndex = vertices.length / 3;
+                vertices.push(leftEdge.x, leftEdge.y, leftEdge.z);
+                vertices.push(rightEdge.x, rightEdge.y, rightEdge.z);
+                vertices.push(nextLeftEdge.x, nextLeftEdge.y, nextLeftEdge.z);
+                vertices.push(nextRightEdge.x, nextRightEdge.y, nextRightEdge.z);
+                
+                // Add UVs
+                const u = i / (curvePoints.length - 1);
+                uvs.push(0, u);
+                uvs.push(1, u);
+                uvs.push(0, u + 1 / (curvePoints.length - 1));
+                uvs.push(1, u + 1 / (curvePoints.length - 1));
+                
+                // Add triangles
+                indices.push(baseIndex, baseIndex + 1, baseIndex + 2);
+                indices.push(baseIndex + 1, baseIndex + 3, baseIndex + 2);
+            }
+            
+            roadGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            roadGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+            roadGeometry.setIndex(indices);
+            roadGeometry.computeVertexNormals();
+            
+            // Calculate bounding box to see track dimensions
+            roadGeometry.computeBoundingBox();
+            const bbox = roadGeometry.boundingBox;
+            console.log("[Track useMemo] Track bounding box:", bbox);
+            console.log("[Track useMemo] Track size:", {
+                width: bbox.max.x - bbox.min.x,
+                height: bbox.max.y - bbox.min.y,
+                depth: bbox.max.z - bbox.min.z
+            });
+            console.log("[Track useMemo] Track center:", {
+                x: (bbox.max.x + bbox.min.x) / 2,
+                y: (bbox.max.y + bbox.min.y) / 2,
+                z: (bbox.max.z + bbox.min.z) / 2
+            });
+            console.log("[Track useMemo] Track min/max:", {
+                min: { x: bbox.min.x, y: bbox.min.y, z: bbox.min.z },
+                max: { x: bbox.max.x, y: bbox.max.y, z: bbox.max.z }
+            });
+            
+            console.log("[Track useMemo] Road geometry created:", roadGeometry);
+            console.log(`[Track useMemo] Vertices: ${vertices.length}, Indices: ${indices.length}`);
+            console.log("[Track useMemo] First few vertices:", vertices.slice(0, 12));
+            console.log("[Track useMemo] First few indices:", indices.slice(0, 12));
 
             console.log("[Track useMemo] Successfully generated trackData object.");
-            return { geometry, vertices, indices, curve }; 
+            return { geometry: roadGeometry, vertices, indices, curve }; 
 
         } catch (error) {
             console.error("[Track useMemo] Error during geometry generation:", error);
@@ -96,14 +159,8 @@ function Track() {
         return [vertices, indices];
     }, [trackData]);
 
-    // Create the physics body using pre-calculated args
-    const [physicsRef] = useTrimesh(() => ({
-        mass: 0,
-        type: 'Static',
-        args: trimeshArgs, // Pass the computed args directly
-        collisionFilterGroup: 1, // Track is group 1
-        collisionFilterMask: 2,  // Collides with group 2 (car)
-    }), useRef(), [trimeshArgs]); // Depend on the calculated args
+    // Physics integration is now handled by TrackCollider in the new architecture
+    // This component only handles visual rendering
 
     // --- Optional: Render Borders (Visual Only) ---
     const borders = useMemo(() => {
@@ -143,16 +200,27 @@ function Track() {
   // ------------------------------------------
 
     if (!trackData) {
-        console.log("[Track Component] Returning null because trackData is null.");
-        return null; // Don't render if geometry couldn't be generated
+        console.log("[Track Component] trackData is null, returning null.");
+        return null;
     }
 
     // Assign the physics ref to the visual mesh
     return (
         <>
-            <mesh ref={physicsRef} geometry={trackData.geometry} receiveShadow>
-                <meshStandardMaterial color={0xcccccc} side={THREE.DoubleSide} />
-            </mesh>
+            {trackData && trackData.geometry && (
+                <>
+                    <mesh geometry={trackData.geometry} receiveShadow castShadow>
+                        <meshStandardMaterial 
+                            color={0x2a2a2a} 
+                            side={THREE.DoubleSide}
+                            roughness={0.9}
+                            metalness={0.0}
+                            transparent={false}
+                            opacity={1.0}
+                        />
+                    </mesh>
+                </>
+            )}
             {borders}
         </>
     );
