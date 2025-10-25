@@ -11,6 +11,7 @@ import { RaceSignalingRoom } from "./rooms/RaceSignalingRoom";
 
 // Import OSM routes
 const osmRoutes = require('../routes/osmRoutes');
+const enhancedOsmRoutes = require('../routes/enhancedOsmRoutes');
 
 const port = Number(process.env.PORT || 2567);
 const app = express();
@@ -23,6 +24,7 @@ app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 // Mount API routes
 app.use('/api/osm', osmRoutes);
+app.use('/api/osm', enhancedOsmRoutes);
 
 const server = http.createServer(app);
 const gameServer = new Server({

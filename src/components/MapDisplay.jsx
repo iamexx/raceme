@@ -18,7 +18,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:2567';
 const FETCH_DEBOUNCE_MS = 500; // Wait 500ms after map stops moving
 
 // --- FetchOsmData Component (Handles fetching for the current view) ---
-function FetchOsmData({ isActive = true, setOsmElements, setBuildingData, setLoading, setError }) {
+function FetchOsmData({ isActive = true, setOsmElements, setBuildingData, setEnhancedData, setLoading, setError }) {
   const map = useMap();
   const debounceTimeoutRef = useRef(null);
 
@@ -29,33 +29,69 @@ function FetchOsmData({ isActive = true, setOsmElements, setBuildingData, setLoa
     try {
       const bounds = map.getBounds();
       console.log('(FetchOsmData) Debounced Fetch Triggered. Bounds:', bounds);
-      const response = await fetch(`${API_BASE_URL}/api/osm/query`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ bounds }),
-      });
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+      // Fetch both basic and enhanced OSM data
+      const [basicResponse, enhancedResponse] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/osm/query`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bounds }),
+        }),
+        fetch(`${API_BASE_URL}/api/osm/query-enhanced`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bounds }),
+        })
+      ]);
+      if (!basicResponse.ok) {
+        const errorData = await basicResponse.json();
+        throw new Error(errorData.error || `HTTP error! status: ${basicResponse.status}`);
       }
-      const data = await response.json();
+      
+      if (!enhancedResponse.ok) {
+        console.warn('Enhanced OSM data not available, continuing with basic data only');
+        // Continue with just basic data if enhanced fails
+        const basicData = await basicResponse.json();
+        if (basicData && basicData.elements && basicData.buildings) {
+            setOsmElements(basicData.elements);
+            setBuildingData(basicData.buildings);
+            console.log(`(FetchOsmData) Received ${basicData.elements.length} elements and ${basicData.buildings.length} buildings.`);
+        }
+        return;
+      }
+      
+      const [basicData, enhancedData] = await Promise.all([
+        basicResponse.json(),
+        enhancedResponse.json()
+      ]);
+      
       // Separate the data using the new setters
-      if (data && data.elements && data.buildings) {
-          setOsmElements(data.elements);
-          setBuildingData(data.buildings);
-          console.log(`(FetchOsmData) Received ${data.elements.length} elements and ${data.buildings.length} buildings.`);
+      if (basicData && basicData.elements && basicData.buildings) {
+          setOsmElements(basicData.elements);
+          setBuildingData(basicData.buildings);
+          console.log(`(FetchOsmData) Received ${basicData.elements.length} elements and ${basicData.buildings.length} buildings.`);
       } else {
-          console.warn("(FetchOsmData) Received data is missing elements or buildings key.", data);
-          setOsmElements(data?.elements || null); // Handle potentially incomplete data
-          setBuildingData(null);
+          console.warn("(FetchOsmData) Received basic data is missing elements or buildings key.", basicData);
+      }
+      
+      // Set enhanced data
+      if (enhancedData) {
+          setEnhancedData(enhancedData);
+          console.log(`(FetchOsmData) Enhanced data:`, {
+            buildings: enhancedData.buildings?.length || 0,
+            pois: Object.values(enhancedData.pois || {}).flat().length,
+            vegetation: Object.values(enhancedData.vegetation || {}).flat().length,
+            landuse: Object.values(enhancedData.landuse || {}).flat().length,
+            water: Object.values(enhancedData.water || {}).flat().length
+          });
+      } else {
+          console.warn("(FetchOsmData) Received enhanced data is missing.", enhancedData);
       }
     } catch (err) {
       console.error("(FetchOsmData) Failed to fetch OSM data:", err);
       setError(err.message);
       setOsmElements(null); // Clear both on error
       setBuildingData(null);
+      setEnhancedData(null);
     } finally {
       setLoading(false);
     }
@@ -114,6 +150,7 @@ const MapDisplay = ({
   // --- State Setters (from App) --- 
   setOsmElements,
   setBuildingData,
+  setEnhancedData,
   setLoading,
   setError,
   // --- Mode & Interaction --- 
@@ -197,6 +234,7 @@ const MapDisplay = ({
           isActive={mapConfig.fetchData} 
           setOsmElements={setOsmElements}
           setBuildingData={setBuildingData}
+          setEnhancedData={setEnhancedData}
           setLoading={setLoading} 
           setError={setError} 
         />

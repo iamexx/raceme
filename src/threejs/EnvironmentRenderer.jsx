@@ -209,7 +209,55 @@ function Building({ buildingData, originCoords }) {
     */
 }
 
-function EnvironmentRenderer({ buildingData, originCoords, trackPoints }) {
+// Enhanced Element Component for POIs, Vegetation, etc.
+function EnhancedElement({ element }) {
+    const { type, position, poiType, vegType, name, tags } = element;
+    
+    // Different colors and sizes for different types - Made larger and more visible
+    const getElementProps = () => {
+        switch (type) {
+            case 'poi':
+                switch (poiType) {
+                    case 'church':
+                        return { color: 0x8B4513, size: 4, shape: 'cylinder' }; // Brown church - BIGGER
+                    case 'school':
+                        return { color: 0xFFD700, size: 3, shape: 'box' }; // Gold school - BIGGER
+                    case 'restaurant':
+                        return { color: 0xFF6B6B, size: 2.5, shape: 'cylinder' }; // Red restaurant - BIGGER
+                    case 'bank':
+                        return { color: 0x4169E1, size: 2.5, shape: 'box' }; // Blue bank - BIGGER
+                    default:
+                        return { color: 0x888888, size: 2, shape: 'cylinder' }; // Gray default - BIGGER
+                }
+            case 'vegetation':
+                switch (vegType) {
+                    case 'park':
+                        return { color: 0x228B22, size: 6, shape: 'cylinder' }; // Green park - BIGGER
+                    case 'garden':
+                        return { color: 0x32CD32, size: 4, shape: 'cylinder' }; // Lime garden - BIGGER
+                    default:
+                        return { color: 0x228B22, size: 4, shape: 'cylinder' }; // Green default - BIGGER
+                }
+            default:
+                return { color: 0x888888, size: 2, shape: 'cylinder' }; // BIGGER
+        }
+    };
+    
+    const { color, size, shape } = getElementProps();
+    
+    return (
+        <mesh position={[position.x, position.y + size/2, position.z]}>
+            {shape === 'cylinder' ? (
+                <cylinderGeometry args={[size/2, size/2, size, 8]} />
+            ) : (
+                <boxGeometry args={[size, size, size]} />
+            )}
+            <meshStandardMaterial color={color} />
+        </mesh>
+    );
+}
+
+function EnvironmentRenderer({ buildingData, originCoords, trackPoints, enhancedData }) {
     const trackPathXZ = useMemo(() => {
         if (!trackPoints || trackPoints.length < 2) return null;
         return trackPoints.map(p => new THREE.Vector2(p.x, p.z));
@@ -255,16 +303,99 @@ function EnvironmentRenderer({ buildingData, originCoords, trackPoints }) {
 
     }, [buildingData, originCoords, trackPathXZ]);
 
-    if (!buildingsToRender || !originCoords) {
+    if (!originCoords) {
         return null;
     }
-    if (buildingsToRender.length === 0) {
+    
+    // Always render enhanced elements even if no buildings
+    const hasBuildings = buildingsToRender && buildingsToRender.length > 0;
+    const hasEnhancedElements = enhancedElements && enhancedElements.length > 0;
+    
+    if (!hasBuildings && !hasEnhancedElements) {
+        console.log('[EnvironmentRenderer] No buildings or enhanced elements to render');
         return null;
     }
+    
+    // Enhanced data rendering
+    const enhancedElements = useMemo(() => {
+        if (!enhancedData || !originCoords) {
+            console.log('[EnvironmentRenderer] No enhanced data or origin coords');
+            return null;
+        }
+        
+        console.log('[EnvironmentRenderer] Processing enhanced data:', enhancedData);
+        const elements = [];
+        
+        // Render POIs (Points of Interest)
+        if (enhancedData.pois) {
+            console.log('[EnvironmentRenderer] Processing POIs:', Object.keys(enhancedData.pois));
+            Object.values(enhancedData.pois).flat().forEach(poi => {
+                if (poi.geometry && poi.geometry.length >= 2) {
+                    const worldPos = latLonToWorldVector3(
+                        poi.geometry[0], 
+                        poi.geometry[1], 
+                        originCoords[0], 
+                        originCoords[1]
+                    );
+                    console.log(`[EnvironmentRenderer] POI ${poi.type} at world pos:`, worldPos);
+                    elements.push({
+                        type: 'poi',
+                        id: poi.id,
+                        position: worldPos,
+                        poiType: poi.type,
+                        name: poi.name,
+                        tags: poi.tags
+                    });
+                }
+            });
+        }
+        
+        // Render vegetation (parks, forests)
+        if (enhancedData.vegetation) {
+            console.log('[EnvironmentRenderer] Processing vegetation:', Object.keys(enhancedData.vegetation));
+            Object.values(enhancedData.vegetation).flat().forEach(veg => {
+                if (veg.geometry && veg.geometry.length >= 3) {
+                    const worldPos = latLonToWorldVector3(
+                        veg.geometry[0], 
+                        veg.geometry[1], 
+                        originCoords[0], 
+                        originCoords[1]
+                    );
+                    console.log(`[EnvironmentRenderer] Vegetation ${veg.type} at world pos:`, worldPos);
+                    elements.push({
+                        type: 'vegetation',
+                        id: veg.id,
+                        position: worldPos,
+                        vegType: veg.type,
+                        name: veg.name,
+                        tags: veg.tags
+                    });
+                }
+            });
+        }
+        
+        console.log(`[EnvironmentRenderer] Created ${elements.length} enhanced elements`);
+        return elements;
+    }, [enhancedData, originCoords]);
+
+    console.log(`[EnvironmentRenderer] Rendering ${buildingsToRender?.length || 0} buildings and ${enhancedElements?.length || 0} enhanced elements`);
+
     return (
         <group>
-            {buildingsToRender.map((building) => (
+            {/* Test marker to verify enhanced elements are working */}
+            <mesh position={[0, 2, 0]}>
+                <boxGeometry args={[1, 1, 1]} />
+                <meshStandardMaterial color={0xFF0000} />
+            </mesh>
+            
+            {/* Buildings */}
+            {buildingsToRender && buildingsToRender.map((building) => (
                 <Building key={building.id} buildingData={building} originCoords={originCoords} />
+            ))}
+            
+            {/* Enhanced Elements */}
+            {enhancedElements && enhancedElements.map((element) => (
+                <EnhancedElement key={`${element.type}-${element.id}`} element={element} />
             ))}
         </group>
     );

@@ -73,6 +73,7 @@ function NewRaceScene({
   buildingData, 
   originCoords, 
   trackType,
+  enhancedData,
   gameStateManager,
   gameLoop,
   physicsWorld,
@@ -226,12 +227,13 @@ function NewRaceScene({
         />
       )}
 
-      {/* Buildings */}
+      {/* Buildings and Enhanced Elements */}
       {buildingData && originCoords && (
         <EnvironmentRenderer 
           buildingData={buildingData} 
           originCoords={originCoords} 
           trackPoints={processedTrackPoints}
+          enhancedData={enhancedData}
         />
       )}
     </>
@@ -258,7 +260,8 @@ function AppNew() {
   const [trackType, setTrackType] = useState('circuit'); 
   const [customTrackPoints, setCustomTrackPoints] = useState([]); 
   const [osmElements, setOsmElements] = useState(null); 
-  const [buildingData, setBuildingData] = useState(null); 
+  const [buildingData, setBuildingData] = useState(null);
+  const [enhancedData, setEnhancedData] = useState(null); 
   const [pathfindingSuccess, setPathfindingSuccess] = useState(false);
   const pointsNeeded = POINTS_CONFIG[trackType];
   const { width, height } = useWindowSize();
@@ -730,6 +733,7 @@ function AppNew() {
               osmWays={osmWays}
               setOsmElements={setOsmElements}
               setBuildingData={setBuildingData}
+              setEnhancedData={setEnhancedData}
               setLoading={setLoading}
               setError={setError} 
               selectedTrack={trackCoordinates}
@@ -801,6 +805,7 @@ function AppNew() {
                                 buildingData={buildingData}
                                 originCoords={selectedLocationCoords}
                                 trackType={trackType}
+                                enhancedData={enhancedData}
                                 gameStateManager={gameStateManager}
                                 gameLoop={gameLoop}
                                 physicsWorld={physicsWorld}
